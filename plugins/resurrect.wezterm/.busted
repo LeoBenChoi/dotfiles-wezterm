@@ -1,0 +1,18 @@
+return {
+	-- Default (plain `busted` with no args) runs all.
+	default = {
+		lpath = "./plugin/?.lua;./spec/?.lua",
+		pattern = "_spec",
+		ROOT = { "spec" },
+	},
+	unit = {
+		lpath = "./plugin/?.lua;./spec/?.lua",
+		pattern = "_spec",
+		ROOT = { "spec/unit" },
+	},
+	integration = {
+		lpath = "./plugin/?.lua;./spec/?.lua",
+		pattern = "_spec",
+		ROOT = { "spec/integration" },
+	},
+}

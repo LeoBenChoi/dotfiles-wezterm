@@ -1,6 +1,10 @@
 local Config = require("config")
 
-return Config:init()
+local config = Config:init()
   :append(require("config.launch"))
   :append(require("config.fonts"))
   :append(require("config.appearance")()).options
+
+require("config.plugins")(config)
+
+return config
