@@ -1,19 +1,17 @@
 local wezterm = require("wezterm")
 
-local function local_plugin_url(name)
-  local path = (wezterm.config_dir .. "/plugins/" .. name):gsub("\\", "/")
-  if wezterm.target_triple:find("windows") then
-    return "file:///" .. path
-  end
-
-  return "file://" .. path
-end
-
 local function load_plugin(name, remote_url)
-  local local_url = local_plugin_url(name)
-  local ok, plugin = pcall(wezterm.plugin.require, local_url)
+  local plugin_dir = wezterm.config_dir .. "/plugins/" .. name .. "/plugin"
+  local init_path = plugin_dir .. "/init.lua"
+  local file = io.open(init_path, "rb")
+  local ok
+  local plugin
 
-  if not ok then
+  if file then
+    file:close()
+    package.path = plugin_dir .. "/?.lua;" .. package.path
+    ok, plugin = pcall(dofile, init_path)
+  else
     ok, plugin = pcall(wezterm.plugin.require, remote_url)
   end
 
@@ -28,11 +26,6 @@ local function load_plugin(name, remote_url)
 end
 
 return function(config)
-  package.path = table.concat({
-    wezterm.config_dir .. "/plugins/resurrect.wezterm/plugin/?.lua",
-    package.path,
-  }, ";")
-
   local resurrect = load_plugin(
     "resurrect.wezterm",
     "https://github.com/StephenGemin/resurrect.wezterm"
@@ -51,56 +44,51 @@ return function(config)
     })
   end
 
-  local tabline = load_plugin(
-    "tabline.wez",
-    "https://github.com/michaelbrusegard/tabline.wez"
+  local tabs = load_plugin(
+    "wezterm-tabs",
+    "https://github.com/yriveiro/wezterm-tabs"
   )
 
-  if not tabline then
+  if not tabs then
     return
   end
 
-  tabline.setup({
-    options = {
-      icons_enabled = true,
-      theme = "Tokyo Night",
-      tabs_enabled = true,
-      section_separators = {
-        left = wezterm.nerdfonts.pl_left_hard_divider,
-        right = wezterm.nerdfonts.pl_right_hard_divider,
-      },
-      component_separators = {
-        left = wezterm.nerdfonts.pl_left_soft_divider,
-        right = wezterm.nerdfonts.pl_right_soft_divider,
-      },
-      tab_separators = {
-        left = wezterm.nerdfonts.pl_left_hard_divider,
-        right = wezterm.nerdfonts.pl_right_hard_divider,
-      },
-    },
-    sections = {
-      tabline_a = { "mode" },
-      tabline_b = { "workspace" },
-      tabline_c = { " " },
-      tab_active = {
-        "index",
-        { "parent", padding = 0 },
-        "/",
-        { "cwd", padding = { left = 0, right = 1 } },
-        { "zoomed", padding = 0 },
-      },
-      tab_inactive = {
-        "index",
-        { "process", padding = { left = 0, right = 1 } },
-      },
-      tabline_x = {},
-      tabline_y = {
-        { "datetime", style = "%Y-%m-%d %H:%M" },
-      },
-      tabline_z = { "domain" },
-    },
-    extensions = {},
-  })
+  local color_scheme = config.color_scheme or "Tokyo Night"
+  local scheme = wezterm.get_builtin_color_schemes()[color_scheme]
 
-  tabline.apply_to_config(config)
+  if scheme then
+    scheme.tab_bar = {
+      background = "#16161e",
+      active_tab = {
+        bg_color = "#7aa2f7",
+        fg_color = "#16161e",
+        intensity = "Bold",
+      },
+      inactive_tab = {
+        bg_color = "#1a1b26",
+        fg_color = "#787c99",
+      },
+      inactive_tab_hover = {
+        bg_color = "#292e42",
+        fg_color = "#c0caf5",
+      },
+      new_tab = {
+        bg_color = "#16161e",
+        fg_color = "#7aa2f7",
+      },
+      new_tab_hover = {
+        bg_color = "#292e42",
+        fg_color = "#c0caf5",
+      },
+    }
+
+    config.color_schemes = config.color_schemes or {}
+    config.color_schemes[color_scheme] = scheme
+  end
+
+  tabs.apply_to_config(config, {
+    tabs = {
+      tab_bar_at_bottom = false,
+    },
+  })
 end
