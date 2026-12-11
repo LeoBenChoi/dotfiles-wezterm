@@ -26,24 +26,6 @@ local function load_plugin(name, remote_url)
 end
 
 return function(config)
-  local resurrect = load_plugin(
-    "resurrect.wezterm",
-    "https://github.com/StephenGemin/resurrect.wezterm"
-  )
-
-  if resurrect then
-    resurrect.setup(config, {
-      periodic_interval = 300,
-      restore_delay = 0,
-      save_workspaces = true,
-      save_windows = true,
-      save_tabs = true,
-      save_on_focus_loss = true,
-      keybindings = true,
-      status_bar = false,
-    })
-  end
-
   local tabs = load_plugin(
     "wezterm-tabs",
     "https://github.com/yriveiro/wezterm-tabs"
